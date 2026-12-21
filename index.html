@@ -67,4 +67,48 @@ return h}
 visual=function(d){original(d);const h=extra(d);if(h){const e=document.createElement('div');e.className='visual-extra';e.innerHTML=h;$('visual').append(e)}};
 show(current);
 })();
+</script>
+<style>
+#answer .exam-figure{margin:16px 0;padding:14px;border:1px solid #ccd9e6;border-radius:12px;background:white;break-inside:avoid}
+#answer .exam-figure svg{display:block;width:100%;height:auto;max-height:none;min-width:0}
+#answer .exam-figure figcaption{color:#344c65;font-size:14px;margin-top:8px}
+#answer .exam-figure h3{margin:0 0 10px}
+#answer table{margin:12px 0}#answer .table-scroll{overflow-x:auto}
+@media print{#answer .exam-figure{border:0;padding:0}}
+</style>
+<script>
+(function(){
+const T=(x,y,s,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" dominant-baseline="middle" font-size="16" fill="#172f46">'+esc(s)+'</text>';
+const W=(d)=>'<path d="'+d+'" fill="none" stroke="#253f58" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+const J=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="3.6" fill="#253f58"/>';
+function G(type,x,y,n=2){let p='',inv=['NAND','NOR','XNOR','NOT'].includes(type),o=type==='NOT'?55:80;if(type==='NOT')p='<path d="M0 -24 L48 0 L0 24 Z"/>';else if(/OR/.test(type))p='<path d="M0 -30 Q18 0 0 30 Q49 30 80 0 Q49 -30 0 -30 Z"/>'+(/XOR/.test(type)?'<path d="M-8 -30 Q10 0 -8 30" fill="none"/>':'');else p='<path d="M0 -30 H44 A30 30 0 0 1 44 30 H0 Z"/>';let tip=type==='NOT'?48:/OR/.test(type)?80:74;return '<g transform="translate('+x+' '+y+')" fill="#e6f0fc" stroke="#253f58" stroke-width="2.4">'+p+(inv?'<circle cx="'+(tip+5)+'" cy="0" r="5" fill="white"/>':'')+'</g>'+T(x+32,y+45,type);}
+function fig(title,body,caption,w=720,h=240){return '<figure class="exam-figure"><h3>'+esc(title)+'</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(title)+'">'+body+'</svg><figcaption>'+esc(caption)+'</figcaption></figure>'}
+function gateEnd(t,x){return x+(t==='NOT'?58:/OR/.test(t)?80+(t==='NOR'||t==='XNOR'?10:0):74+(t==='NAND'?10:0))}
+function twoTerm(title,terms,outer='OR'){let b='', ys=[65,180],inner=outer==='OR'?'AND':'OR';terms.forEach((term,i)=>{let y=ys[i];term.forEach((v,j)=>{let yy=y+(j?15:-15);b+=T(25,yy,v,'start')+W('M55 '+yy+' H190');});b+=G(inner,190,y)+W('M'+gateEnd(inner,190)+' '+y+' H360 V'+(i?137:107)+' H450');});b+=G(outer,450,122)+W('M'+gateEnd(outer,450)+' 122 H620')+T(635,122,'F','start');return fig(title,b,'Build the two inner terms, then connect their outputs to the final '+outer+' gate. A prime (′) indicates an inverted input.')}
+function ab(){let b=T(20,40,'A','start')+T(20,80,'B','start')+T(20,210,'C','start')+W('M45 40 H245 M45 80 H245 M110 40 V145 H150 M208 145 H220 V180 H245 M45 210 H245')+J(110,40)+G('NOT',150,145)+G('AND',245,60)+G('AND',245,195)+W('M319 60 H410 V110 H475 M319 195 H410 V140 H475')+G('OR',475,125)+W('M555 125 H650')+T(665,125,'F','start')+T(365,45,'AB')+T(365,180,'A′C')+T(225,130,'A′');return fig('F = AB + A′C',b,'A branches into the first AND gate and the NOT gate. The two AND outputs feed the OR gate.',720,255)}
+function single(t,title){return fig(title,T(50,85,'A')+T(50,115,'B')+W('M70 85 H250 M70 115 H250')+G(t,250,100)+W('M'+gateEnd(t,250)+' 100 H550')+T(570,100,'F'),'Use the standard '+t+' symbol and label the output.',720,180)}
+function symbols(){let b='';['AND','OR','NOT','NAND','NOR','XOR','XNOR'].forEach((t,i)=>{let x=40+(i%3)*235,y=50+Math.floor(i/3)*125;b+=T(x,y-15,'A')+W('M'+(x+15)+' '+(t==='NOT'?y:y-15)+' H'+(x+55));if(t!=='NOT')b+=T(x,y+15,'B')+W('M'+(x+15)+' '+(y+15)+' H'+(x+55));b+=G(t,x+55,y)+W('M'+gateEnd(t,x+55)+' '+y+' H'+(x+180))+T(x+195,y,'F')});return fig('Standard logic gate symbols',b,'A small circle at a gate output means inversion (NOT).',740,365)}
+function nandOnly(){let b=T(25,50,'A','start')+W('M45 50 H90 V35 H125 M90 50 V65 H125')+J(90,50)+G('NAND',125,50)+W('M209 50 H340')+T(365,50,'A′')+T(25,155,'A','start')+T(25,185,'B','start')+W('M45 155 H125 M45 185 H125 M209 170 H280 V155 H330 M280 170 V185 H330')+J(280,170)+G('NAND',125,170)+G('NAND',330,170)+W('M414 170 H550')+T(580,170,'AB')+T(25,280,'A','start')+T(25,390,'B','start')+W('M45 280 H90 V265 H125 M90 280 V295 H125 M45 390 H90 V375 H125 M90 390 V405 H125')+J(90,280)+J(90,390)+G('NAND',125,280)+G('NAND',125,390)+W('M209 280 H280 V320 H330 M209 390 H280 V350 H330')+G('NAND',330,335)+W('M414 335 H550')+T(580,335,'A+B');return fig('NOT, AND and OR using only NAND gates',b,'Tie the inputs of a NAND together to create an inverter. Two inverters followed by NAND implement OR.',720,455)}
+function xyz(original){if(!original){let b=T(25,65,'y','start')+T(25,130,'x','start')+T(25,210,'z','start')+W('M45 65 H120 M178 65 H210 V95 H265 M45 130 H265 V125 M345 110 H410 V155 H460 M45 210 H410 V185 H460')+G('NOT',120,65)+G('OR',265,110)+G('AND',460,170)+W('M534 170 H640')+T(655,170,'F','start');return fig('Simplified circuit: F = z(x + y′)',b,'One NOT, one OR and one AND gate are sufficient.',720,260)}let b='';[['x','y′','z'],['x′','y′','z'],['x','y','z']].forEach((a,i)=>{let y=55+i*110;a.forEach((v,j)=>{let yy=y+(j-1)*18;b+=T(25,yy,v,'start')+W('M55 '+yy+' H220')});b+=G('AND',220,y)+W('M294 '+y+' H'+(380+i*20)+' V'+(147+i*18)+' H490')});b+=G('OR',490,165)+W('M570 165 H650')+T(665,165,'F','start');return fig('Original three-product circuit',b,'Use a three-input AND for each product and a three-input OR to combine them. Obtain x′ and y′ with NOT gates.',720,345)}
+function table(rows){return '<div class="table-scroll"><table>'+rows.map((row,i)=>'<tr>'+row.map(v=>'<'+(i?'td':'th')+'>'+esc(v)+'</'+(i?'td':'th')+'>').join('')+'</tr>').join('')+'</table></div>'}
+function staticMap(d){let k=kdata(d);if(!k)return '';let cols=['00','01','11','10'],rs=k.n===4?cols:['0','1'];return table([[k.n===4?'AB / CD':'x / yz',...cols],...rs.map(a=>[a,...cols.map(b=>{let m=parseInt(a+b,2);return k.ones.includes(m)?'1':k.dc.includes(m)?'X':'0'})])])}
+function chain(n,full){let b='',w=n*88+80;for(let i=0;i<n;i++){let x=45+i*88;b+='<rect x="'+x+'" y="90" width="66" height="54" rx="5" fill="#e6f0fc" stroke="#253f58" stroke-width="2"/>'+T(x+33,117,(full?'FA':'HA')+i)+T(x+33,25,'A'+i)+W('M'+(x+33)+' 38 V90')+W('M'+(x+33)+' 144 V175')+T(x+33,190,'S'+i)+W('M'+(x+66)+' 117 H'+(x+88)) ;if(full)b+=T(x+33,65,'B'+i+'⊕M');}b+=W('M10 117 H45')+T(25,150,full?'M':'1')+T(w-18,117,'C'+n);return fig(full?'Four-stage binary adder-subtractor':'Eight-stage binary incrementer',b,full?'C₀ = M. Carry moves from FA0 to FA3; each stage uses Bᵢ XOR M.':'C₀ = 1. Carry moves from HA0 (least significant bit) to HA7.',w,215)}
+const oldFormat=formatAnswer;
+function clean(d){let i=DATA.indexOf(d),s=d.answer,lines=s.split('\n'),cut={0:/^\s*\+---/,1:/^\s*A,B -->/,5:/^\s*A ---/,6:/^\s*Original:/,8:/^\s*Fetch -->/,10:/^\s*CPU </,12:/^\s*B0 XOR/,14:/^\s*with C8=1\. C0=1/,20:/^\s*A ---/,22:/^\s*\(i\) A -->/,29:/^\s*CPU </,32:/^\s*15\s+14/,33:/^\s*<- AC selects AC on bus/,44:/^\s*A,B -->/,46:/^\s*CPU </,49:/^\s*R1 ----/,58:/^\s*A ---/,61:/^\s*\+---/,66:/^\s*A,B -->/,68:/^\s*15\s+14/,69:/^\s*Registers\s+fastest/};let result='';
+if([40,57].includes(i)){s=lines.filter(l=>!/^\s*(?:[AB] ---|A,B -->|A --> \[NAND|B --> \[NAND|\+--> \[NAND)/.test(l)).join('\n')}
+else if(cut[i]){let z=lines.findIndex(l=>cut[i].test(l));if(z>=0){if(i===14)lines[z]=' with C8=1.';else if(i===33)lines[z]=' <- AC selects AC on bus and asserts DR load.';else lines[z]='';s=lines.slice(0,z+1).join('\n')}}
+if([13,15,23,24,25,26,41,60].includes(i)){s=s.split('\n').filter(l=>!/^\s*(?:AB \/ CD|x \/ yz|[01]{1,2}\s{2,}[01X]\s)/.test(l)).join('\n');result=staticMap(d)}
+if([3,5,6,20,40,42,44,57].includes(i)){let rows=[],rest=[];s.split('\n').forEach(l=>{let v=l.trim().split(/\s{2,}/);if(v.length>=2&&(/^[01]$/.test(v[0])||/^[Ax]$/.test(v[0]))){if(v[0]==='A'&&v[1]==='NOT A'){if(rows.length)result+=table(rows);rows=[]}rows.push(v)}else rest.push(l)});if(rows.length)result+=table(rows);s=rest.join('\n')}
+if(i===71){let rows=[],rest=[];s.split('\n').forEach(l=>{let v=l.trim().split(/\s{2,}/);if(v.length===3)rows.push(v);else rest.push(l)});s=rest.join('\n');result+=table(rows)}
+if(i===1)result+=ab();
+if([5,20,40,57].includes(i))result+=symbols();
+if([40,57].includes(i))result+=nandOnly();
+if(i===6)result+=xyz(true)+xyz(false);
+if(i===22)result+=twoTerm('XOR: A′B + AB′',[['A′','B'],['A','B′']])+twoTerm('XNOR: (A+B′)(A′+B)',[['A','B′'],['A′','B']],'AND');
+if(i===44)result+=twoTerm('POS: (A+B)(A′+B′)',[['A','B'],['A′','B′']],'AND');
+if(i===58)result+=single('NAND','F = (AB)′');
+if(i===12||i===14)result+=chain(i===12?4:8,i===12);
+return {html:oldFormat(s)+result,copy:[0,8,10,29,32,33,46,49,61,66,68,69].includes(i)}}
+const oldShow=show;show=function(i){oldShow(i);let d=DATA[current],v=clean(d);$('answer').innerHTML=v.html;if(v.copy){let f=$('visual').querySelector('.illustration');if(f){let g=f.cloneNode(true);g.classList.add('exam-figure');g.querySelectorAll('[id]').forEach(e=>{let id=e.id;e.id='exam-'+id;g.querySelectorAll('*').forEach(n=>{for(let a of Array.from(n.attributes))if(a.value.includes('url(#'+id+')'))n.setAttribute(a.name,a.value.replace('url(#'+id+')','url(#exam-'+id+')'))})});$('answer').append(g)}else{let q=$('visual').querySelector('.flow');if(q)$('answer').append(q.cloneNode(true))}}};show(current);
+})();
 </script></body></html>
